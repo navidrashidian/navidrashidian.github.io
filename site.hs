@@ -1,119 +1,79 @@
---------------------------------------------------------------------------------
 {-# LANGUAGE OverloadedStrings #-}
-import           Data.Monoid (mappend)
-import           Data.List (stripPrefix)
-import           Hakyll
+module Main (main) where
 
-
---------------------------------------------------------------------------------
-config :: Configuration
-config = defaultConfiguration
-  { destinationDirectory = "docs"
-  }
-
-root :: String
-root = "https://navidrashidian.com"
+import Hakyll
+import Site.Config
+import Site.Feed (compileFeed)
+import Site.Posts (compilePost, postContext)
+import Site.Writings (compileWritings)
+import Text.Pandoc (Block (Header))
+import Text.Pandoc.Walk (walk)
 
 main :: IO ()
 main = hakyllWith config $ do
-    match "images/*" $ do
-        route   idRoute
+    match ("images/**" .||. "pdfs/**" .||. "fonts/**" .||. "js/**") $ do
+        route idRoute
         compile copyFileCompiler
 
-    match "css/*" $ do
-        route   idRoute
+    match "css/**.css" $ do
+        route idRoute
         compile compressCssCompiler
-    
-    match (fromList ["misc.rst", "research.rst"]) $ do
-        route   $ setExtension "html"
-        compile $ pandocCompiler
-            >>= withItemBody (return . demoteTopLevelHeadings)
-            >>= loadAndApplyTemplate "templates/default.html" defaultContext
-            >>= relativizeUrls
 
-    {- match (fromList ["about.rst", "contact.markdown"]) $ do
-        route   $ setExtension "html"
-        compile $ pandocCompiler
-            >>= loadAndApplyTemplate "templates/default.html" defaultContext
-            >>= relativizeUrls
-    -}
-
-    match "posts/*" $ do
+    match staticPages $ do
         route $ setExtension "html"
-        compile $ pandocCompiler
-            >>= loadAndApplyTemplate "templates/post.html"    postCtx
-            >>= loadAndApplyTemplate "templates/default.html" postCtx
+        compile $ pandocCompilerWithTransform
+            defaultHakyllReaderOptions defaultHakyllWriterOptions (walk demotePageHeading)
+            >>= loadAndApplyTemplate "templates/default.html" siteContext
             >>= relativizeUrls
 
+    match postPattern $ do
+        route $ setExtension "html"
+        compile compilePost
+
+    match (fromList [publicWritingsId]) $ compile getResourceLBS
+
+    create ["writings.html"] $ do
+        route idRoute
+        compile compileWritings
+
+    create ["rss.xml"] $ do
+        route idRoute
+        compile compileFeed
+
+    -- Preserve the original archive URL for existing links and bookmarks.
     create ["archive.html"] $ do
         route idRoute
         compile $ do
-            posts <- recentFirst =<< loadAll "posts/*"
-            let archiveCtx =
-                    listField "posts" postCtx (return posts) `mappend`
-                    constField "title" "Archives"            `mappend`
-                    defaultContext
-
+            posts <- recentFirst =<< loadAll postPattern
+            let context =
+                    listField "posts" postContext (return posts) <>
+                    constField "title" "Archives" <>
+                    siteContext
             makeItem ""
-                >>= loadAndApplyTemplate "templates/archive.html" archiveCtx
-                >>= loadAndApplyTemplate "templates/default.html" archiveCtx
+                >>= loadAndApplyTemplate "templates/archive.html" context
+                >>= loadAndApplyTemplate "templates/default.html" context
                 >>= relativizeUrls
-
 
     match "index.html" $ do
         route idRoute
         compile $ do
-            posts <- recentFirst =<< loadAll "posts/*"
-            let indexCtx =
-                    listField "posts" postCtx (return posts) `mappend`
-                    constField "title" "Home"                `mappend`
-                    defaultContext
-
+            let context = constField "title" "Home" <> siteContext
             getResourceBody
-                >>= applyAsTemplate indexCtx
-                >>= loadAndApplyTemplate "templates/home.html" indexCtx
+                >>= applyAsTemplate context
+                >>= loadAndApplyTemplate "templates/home.html" context
                 >>= relativizeUrls
 
-    match "templates/*" $ compile templateCompiler
-
-    match "pdfs/*" $ do
-        route   idRoute
-        compile copyFileCompiler
-
-    match "images/*" $ do
-        route   idRoute
-        compile copyFileCompiler
+    match "templates/**" $ compile templateCompiler
 
     create ["sitemap.xml"] $ do
         route idRoute
         compile $ do
-            posts <- recentFirst =<< loadAll "posts/*"
-
-            singlePages <- loadAll (fromList ["misc.rst", "research.rst"])
-
-            let pages = posts <> singlePages
-                sitemapCtx =
-                    constField "root" root     <>
-                    listField "pages" postCtx (return pages)
+            posts <- loadAll postPattern
+            pages <- loadAll (staticPages .||. "writings.html")
+            let context = listField "pages" siteContext (return (posts ++ pages)) <> siteContext
             makeItem ""
-                >>= loadAndApplyTemplate "templates/sitemap.xml" sitemapCtx
+                >>= loadAndApplyTemplate "templates/sitemap.xml" context
 
---------------------------------------------------------------------------------
-postCtx :: Context String
-postCtx =
-    constField "root" root       `mappend`
-    dateField "date" "%B %e, %Y" `mappend`
-    defaultContext
-
-demoteTopLevelHeadings :: String -> String
-demoteTopLevelHeadings =
-    replace "</h1>" "</h2>" . replace "<h1" "<h2"
-
-replace :: String -> String -> String -> String
-replace old new = go
-  where
-    go [] = []
-    go input@(character : rest) =
-        case stripPrefix old input of
-            Just remaining -> new ++ go remaining
-            Nothing        -> character : go rest
+demotePageHeading :: Block -> Block
+demotePageHeading (Header 1 attributes title) = Header 2 attributes title
+demotePageHeading block = block

@@ -44,6 +44,9 @@ jobs:
           cabal build
           cabal run navidrashidian -- build
 
+      - name: Test website
+        run: python3 -m unittest discover -s tests -v
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

@@ -1,12 +1,29 @@
-<article>
-    <header>
-        <p>
-            Posted on $date$
-            $if(author)$
-                by $author$
-            $endif$
-        </p>
-    </header>
+<article class="post">
+    $if(hasSections)$
+    <nav class="post-toc" aria-label="Sections">
+        <details class="post-sections" open>
+            <summary>Sections</summary>
+            $toc$
+        </details>
+    </nav>
+    $endif$
 
-    $body$
+    <div class="post-body">
+        <header>
+            <p>
+                Commonplace &middot; $date$
+                $if(author)$
+                    by $author$
+                $endif$
+            </p>
+        </header>
+
+        <div class="post-prose">
+            $body$
+        </div>
+    </div>
+
+    $if(hasFootnotes)$
+    <aside class="post-sidenotes" aria-label="Footnotes" hidden></aside>
+    $endif$
 </article>

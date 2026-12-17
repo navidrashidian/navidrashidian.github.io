@@ -1,17 +1,316 @@
+@font-face {
+    font-family: "Latin Modern Math";
+    src: url("../fonts/latin-modern-math/latinmodern-math.otf") format("opentype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+:root {
+    --background-color: #ffffff;
+    --text-color: #000000;
+    --link-color: #000000;
+    --link-hover-color: #666666;
+    --annotation-color: #555555;
+    --body-size: 18px;
+    --title-size: 42px;
+    --heading-size: 32px;
+    --navigation-size: 18px;
+    --line-height: 1.7;
+    --content-width: 620px;
+    --post-sidebar-width: 200px;
+    --post-column-gap: 40px;
+    --post-sticky-offset: 24px;
+    --post-toc-offset: 120px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--background-color);
+    color: var(--text-color);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 body {
-    width: calc(100% - 40px);
-    max-width: 500px;
-    margin: 20px;
+    width: calc(100% - 48px);
+    max-width: var(--content-width);
+    margin: 0 auto;
+    padding: 64px 0 80px;
+    font-family: Palatino, "Palatino Linotype", "Book Antiqua", "URW Palladio L", "P052", Georgia, serif;
+    font-size: var(--body-size);
+    line-height: var(--line-height);
+    overflow-wrap: break-word;
 }
 
-.page-title {
-    font-size: 2em;
+body.inner-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 80px;
 }
 
+.page-content {
+    width: calc(100% - 48px);
+    max-width: var(--content-width);
+    margin: 32px auto 0;
+}
+
+h1,
+h2,
+h3 {
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    font-size: var(--title-size);
+}
+
+h2,
 main > h1 {
-    font-size: 1.5em;
+    margin: 2rem 0 0.75rem;
+    font-size: var(--heading-size);
+}
+
+h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: calc(var(--heading-size) * 0.857143);
+}
+
+p,
+ul,
+ol {
+    margin: 0 0 1.25rem;
+}
+
+ul,
+ol {
+    padding-left: 1.5rem;
+}
+
+li + li {
+    margin-top: 0.4rem;
+}
+
+a {
+    color: var(--link-color);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+}
+
+a:hover {
+    color: var(--link-hover-color);
+}
+
+a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+math {
+    font-family: "Latin Modern Math", "Cambria Math", math;
+}
+
+.site-header {
+    margin-bottom: 2.5rem;
+}
+
+.site-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--navigation-size);
+}
+
+.page-header {
+    margin-bottom: 2rem;
 }
 
 .abstract {
+    font-size: 0.95em;
+}
+
+.breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 20px 24px 0;
+    font-size: var(--navigation-size);
+}
+
+.post {
+    --post-wide: 0;
+}
+
+.post-body {
+    min-width: 0;
+}
+
+.post-toc {
+    margin-bottom: 1.5rem;
     font-size: 0.9em;
+    line-height: 1.5;
+}
+
+.post-sections > summary {
+    cursor: pointer;
+}
+
+.post-sections ul {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.post-sections li + li {
+    margin-top: 0.65rem;
+}
+
+.post-sections .toc-level-3 {
+    padding-left: 1rem;
+}
+
+.post-toc,
+.post-prose .footnotes,
+.post-sidenotes {
+    color: var(--annotation-color);
+}
+
+.post-toc a,
+.post-prose .footnote-ref,
+.post-prose .footnotes a,
+.post-sidenotes a {
+    color: var(--annotation-color);
+    text-decoration: none;
+}
+
+.post-toc a:hover,
+.post-prose .footnote-ref:hover,
+.post-prose .footnotes a:hover,
+.post-sidenotes a:hover {
+    color: var(--link-hover-color);
+}
+
+.post-toc a[aria-current="location"] {
+    font-weight: 600;
+}
+
+.post-prose h2,
+.post-prose h3,
+.post-prose .footnotes li,
+.post-sidenotes li {
+    scroll-margin-top: var(--post-sticky-offset);
+}
+
+.post-prose .footnotes {
+    margin-top: 2.5rem;
+    font-size: 0.9em;
+}
+
+@media (min-width: 1200px) {
+    .post-page .page-content {
+        max-width: calc(var(--content-width) + 2 * (var(--post-sidebar-width) + var(--post-column-gap)));
+    }
+
+    .post-page .page-header {
+        width: calc(100% - 2 * (var(--post-sidebar-width) + var(--post-column-gap)));
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .post {
+        --post-wide: 1;
+        display: grid;
+        grid-template-columns: var(--post-sidebar-width) minmax(0, 1fr) var(--post-sidebar-width);
+        column-gap: var(--post-column-gap);
+        align-items: start;
+    }
+
+    .post-body {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .post-toc {
+        grid-column: 1;
+        grid-row: 1;
+        position: sticky;
+        top: var(--post-sticky-offset);
+        max-height: calc(100vh - 2 * var(--post-sticky-offset));
+        margin: 0;
+        padding-top: var(--post-toc-offset);
+        overflow-y: auto;
+        font-size: 0.85em;
+    }
+
+    .post-sections > summary {
+        display: none;
+    }
+
+    .post-sections ul {
+        margin-top: 0;
+    }
+
+    .post-sidenotes {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: stretch;
+        position: relative;
+        min-width: 0;
+        font-size: 0.85em;
+        line-height: 1.5;
+    }
+
+    .post-sidenotes-list {
+        position: relative;
+        margin: 0;
+        padding: 0;
+    }
+
+    .post-sidenotes-list > li {
+        position: absolute;
+        right: 0;
+        left: 1.2rem;
+        margin: 0;
+    }
+
+    .post-sidenotes-list > li > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        width: calc(100% - 40px);
+        padding: 36px 0 56px;
+    }
+
+    body.inner-page {
+        padding-bottom: 56px;
+    }
+
+    .page-content {
+        width: calc(100% - 40px);
+        margin-top: 24px;
+    }
+
+    .breadcrumbs {
+        padding: 16px 20px 0;
+    }
+
+    h1 {
+        font-size: calc(var(--title-size) * 0.875);
+    }
 }

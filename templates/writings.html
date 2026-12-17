@@ -1,0 +1,23 @@
+<section id="commonplace" aria-labelledby="commonplace-title">
+    <h2 id="commonplace-title">Commonplace</h2>
+    <p>Technical expositions.</p>
+
+    $if(hasPosts)$
+        $partial("templates/post-list.html")$
+    $else$
+        <p>No entries yet.</p>
+    $endif$
+</section>
+
+$if(hasPublicWritings)$
+<section id="public-writings" aria-labelledby="public-writings-title">
+    <h2 id="public-writings-title">Public writings</h2>
+    <p>Writing on Substack and elsewhere.</p>
+
+    <ul>
+        $for(publicWritings)$
+            <li><a href="$url$">$title$</a> &mdash; $publication$</li>
+        $endfor$
+    </ul>
+</section>
+$endif$
