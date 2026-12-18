@@ -19,6 +19,7 @@
     --line-height: 1.7;
     --content-width: 620px;
     --post-sidebar-width: 200px;
+    --post-sidenote-width: 250px;
     --post-column-gap: 40px;
     --post-sticky-offset: 24px;
     --post-toc-offset: 120px;
@@ -137,6 +138,14 @@ math {
     margin-bottom: 2rem;
 }
 
+.post-page .page-header {
+    margin-bottom: 0.5rem;
+}
+
+.post-page .page-title {
+    margin-bottom: 0;
+}
+
 .abstract {
     font-size: 0.95em;
 }
@@ -150,10 +159,16 @@ math {
     font-size: var(--navigation-size);
 }
 
+.breadcrumbs > span[aria-hidden="true"],
+.post-meta {
+    color: var(--annotation-color);
+}
+
 .post {
     --post-wide: 0;
 }
 
+.post-meta,
 .post-body {
     min-width: 0;
 }
@@ -214,6 +229,10 @@ math {
     scroll-margin-top: var(--post-sticky-offset);
 }
 
+.post-prose math[display="block"] {
+    margin-block: 1.25rem;
+}
+
 .post-prose .footnotes {
     margin-top: 2.5rem;
     font-size: 0.9em;
@@ -221,31 +240,37 @@ math {
 
 @media (min-width: 1200px) {
     .post-page .page-content {
-        max-width: calc(var(--content-width) + 2 * (var(--post-sidebar-width) + var(--post-column-gap)));
+        max-width: calc(var(--content-width) + var(--post-sidebar-width) + var(--post-sidenote-width) + 2 * var(--post-column-gap));
     }
 
     .post-page .page-header {
-        width: calc(100% - 2 * (var(--post-sidebar-width) + var(--post-column-gap)));
-        margin-right: auto;
-        margin-left: auto;
+        width: calc(100% - var(--post-sidebar-width) - var(--post-sidenote-width) - 2 * var(--post-column-gap));
+        margin-right: calc(var(--post-sidenote-width) + var(--post-column-gap));
+        margin-left: calc(var(--post-sidebar-width) + var(--post-column-gap));
     }
 
     .post {
         --post-wide: 1;
         display: grid;
-        grid-template-columns: var(--post-sidebar-width) minmax(0, 1fr) var(--post-sidebar-width);
+        grid-template-columns: var(--post-sidebar-width) minmax(0, 1fr) var(--post-sidenote-width);
+        grid-template-rows: max-content minmax(0, 1fr);
         column-gap: var(--post-column-gap);
         align-items: start;
     }
 
-    .post-body {
+    .post-meta {
         grid-column: 2;
         grid-row: 1;
     }
 
+    .post-body {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
     .post-toc {
         grid-column: 1;
-        grid-row: 1;
+        grid-row: 1 / span 2;
         position: sticky;
         top: var(--post-sticky-offset);
         max-height: calc(100vh - 2 * var(--post-sticky-offset));
@@ -265,7 +290,7 @@ math {
 
     .post-sidenotes {
         grid-column: 3;
-        grid-row: 1;
+        grid-row: 1 / span 2;
         align-self: stretch;
         position: relative;
         min-width: 0;

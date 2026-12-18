@@ -1,4 +1,13 @@
 <article class="post">
+    <header class="post-meta">
+        <p>
+            Commonplace &middot; $date$
+            $if(author)$
+                by $author$
+            $endif$
+        </p>
+    </header>
+
     $if(hasSections)$
     <nav class="post-toc" aria-label="Sections">
         <details class="post-sections" open>
@@ -9,15 +18,6 @@
     $endif$
 
     <div class="post-body">
-        <header>
-            <p>
-                Commonplace &middot; $date$
-                $if(author)$
-                    by $author$
-                $endif$
-            </p>
-        </header>
-
         <div class="post-prose">
             $body$
         </div>
